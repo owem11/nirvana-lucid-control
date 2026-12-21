@@ -4,19 +4,112 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import ctypes
+import logging
+from logging.handlers import RotatingFileHandler
 import signal
 import sys
 import tempfile
+import threading
+import traceback
 from pathlib import Path
 
 from PyQt6.QtCore import QLockFile, QTimer
+from PyQt6.QtGui import QIcon
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QMessageBox
 
 # Ensure project root is importable when launched from any cwd
 ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
+
+from app.core.paths import get_appdata_dir, is_frozen, resource_path
+from app.version import APP_AUMID, APP_NAME, APP_VERSION
+
+
+class _LogStream:
+    """Minimal file-like adapter directing print()/stdout/stderr into a RotatingFileHandler."""
+
+    def __init__(self, logger: logging.Logger, level: int = logging.INFO) -> None:
+        self._logger = logger
+        self._level = level
+        self._buf = ""
+
+    def write(self, data: str) -> int:
+        if not data:
+            return 0
+        self._buf += data
+        while "\n" in self._buf:
+            line, self._buf = self._buf.split("\n", 1)
+            line = line.rstrip("\r")
+            if line:
+                self._logger.log(self._level, line)
+        return len(data)
+
+    def flush(self) -> None:
+        if self._buf:
+            line = self._buf.rstrip("\r\n")
+            self._buf = ""
+            if line:
+                self._logger.log(self._level, line)
+
+
+def _install_frozen_logging_and_crash_hooks() -> tuple[Path, Path]:
+    """Redirect None stdout/stderr to rotating app.log and log uncaught tracebacks to crash.log."""
+    data_dir = get_appdata_dir(ensure=True)
+    app_log = data_dir / "app.log"
+    crash_log = data_dir / "crash.log"
+
+    if is_frozen():
+        logger = logging.getLogger("lucid")
+        logger.setLevel(logging.INFO)
+        if not logger.handlers:
+            handler = RotatingFileHandler(
+                str(app_log),
+                maxBytes=1_000_000,
+                backupCount=2,
+                encoding="utf-8",
+            )
+            handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%Y-%m-%d %H:%M:%S"))
+            logger.addHandler(handler)
+        if sys.stdout is None:
+            sys.stdout = _LogStream(logger, logging.INFO)  # type: ignore[assignment]
+        if sys.stderr is None:
+            sys.stderr = _LogStream(logger, logging.ERROR)  # type: ignore[assignment]
+
+        def _append_crash(header: str, exc_type, exc_val, exc_tb) -> None:
+            tb_text = "".join(traceback.format_exception(exc_type, exc_val, exc_tb))
+            try:
+                with crash_log.open("a", encoding="utf-8") as fh:
+                    fh.write(f"\n=== {header} ===\n{tb_text}\n")
+            except OSError:
+                pass
+            try:
+                logger.error("%s: %s", header, tb_text.strip())
+            except Exception:
+                pass
+
+        def _sys_excepthook(exc_type, exc_val, exc_tb) -> None:
+            _append_crash("Uncaught Exception", exc_type, exc_val, exc_tb)
+            try:
+                if QApplication.instance() is not None:
+                    QMessageBox.critical(
+                        None,
+                        APP_NAME,
+                        f"A fatal error occurred while running {APP_NAME}.\n\nDetails were saved to:\n{crash_log}",
+                    )
+            except Exception:
+                pass
+
+        def _thread_excepthook(args: threading.ExceptHookArgs) -> None:
+            tname = args.thread.name if args.thread is not None else "unknown"
+            _append_crash(f"Thread Exception ({tname})", args.exc_type, args.exc_value, args.exc_traceback)
+
+        sys.excepthook = _sys_excepthook
+        threading.excepthook = _thread_excepthook
+
+    return app_log, crash_log
 
 from app.core.app_eq_watcher import AppEQWatcher
 from app.core.audio_control import SystemAudioController
@@ -80,10 +173,19 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    _app_log, _crash_log = _install_frozen_logging_and_crash_hooks()
     args = parse_args(argv if argv is not None else sys.argv[1:])
 
+    # Set Windows AppUserModelID BEFORE instantiating QApplication so taskbar uses earbuds icon
+    if sys.platform == "win32":
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_AUMID)
+        except Exception:
+            pass
+
     app = QApplication(sys.argv)
-    app.setApplicationName("Nirvana Lucid Control")
+    app.setApplicationName(APP_NAME)
+    app.setApplicationVersion(APP_VERSION)
     app.setQuitOnLastWindowClosed(False)
 
     # Single-instance guard via QLockFile + IPC (never allow two python/pythonw processes on Ch. 3)
@@ -102,7 +204,11 @@ def main(argv: list[str] | None = None) -> int:
     accent = str(cfg.get("accent_color", "#F4F4F5"))
     theme_mode = str(cfg.get("theme_mode", "dark"))
     app.setStyleSheet(build_stylesheet(accent, theme_mode))
-    app.setWindowIcon(make_app_icon(accent, is_light=resolve_palette(theme_mode).is_light))
+    ico_path = resource_path("assets/app_icon.ico")
+    if ico_path.exists():
+        app.setWindowIcon(QIcon(str(ico_path)))
+    else:
+        app.setWindowIcon(make_app_icon(accent, is_light=resolve_palette(theme_mode).is_light))
 
     worker = BluetoothWorker(cfg, demo_mode=demo_mode)
     fastpair_watcher = None if demo_mode else FastPairWatcher(

@@ -12,6 +12,13 @@ from PyQt6.QtCore import QObject, pyqtSignal
 
 try:
     import comtypes
+    try:
+        import comtypes.client
+
+        # Prevent comtypes from trying to write generated COM wrappers into frozen directories
+        comtypes.client.gen_dir = None
+    except Exception:
+        pass
     from pycaw.callbacks import AudioEndpointVolumeCallback, MMNotificationClient
     from pycaw.constants import DEVICE_STATE, EDataFlow, ERole
     from pycaw.pycaw import AudioUtilities

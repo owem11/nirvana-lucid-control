@@ -11,6 +11,7 @@ import webbrowser
 from pathlib import Path
 
 from app.core.eq_presets import format_equalizer_apo
+from app.core.paths import get_appdata_dir, repo_root
 
 try:
     import winreg
@@ -24,15 +25,13 @@ INCLUDE_MARKER = "# Nirvana Lucid Control live EQ"
 
 
 def get_user_eq_file_path() -> Path:
-    """Return a user-writable AppData path for lucid_eq.txt (never hits Program Files ACLs)."""
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    cand = Path(base) / "NirvanaLucidControl" / INCLUDE_FILENAME
+    """Return a user-writable %APPDATA% path for lucid_eq.txt (never hits Program Files ACLs)."""
+    cand = get_appdata_dir(ensure=False) / INCLUDE_FILENAME
     try:
         cand.parent.mkdir(parents=True, exist_ok=True)
         return cand
     except OSError:
-        fallback = Path(__file__).resolve().parents[2] / "data" / INCLUDE_FILENAME
-        return fallback
+        return repo_root() / "data" / INCLUDE_FILENAME
 
 
 def _include_directive(include_path: Path | None = None) -> str:

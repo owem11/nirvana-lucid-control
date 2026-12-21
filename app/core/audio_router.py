@@ -100,7 +100,10 @@ def open_sound_settings() -> None:
         try:
             os.startfile("ms-settings:sound")
         except OSError:
-            subprocess.Popen(["control.exe", "mmsys.cpl"])
+            subprocess.Popen(
+                ["control.exe", "mmsys.cpl"],
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
 
 
 class AudioRouterWorker(QThread):

@@ -201,8 +201,10 @@ def accent_soft_rgba(hex_color: str, alpha: int = 34) -> str:
 
 
 def _chevron_svg_url(is_light: bool) -> str:
+    from app.core.paths import resource_path
+
     name = "chevron_down_light.svg" if is_light else "chevron_down_dark.svg"
-    p = Path(BUNDLE_DIR) / "assets" / "icons" / name
+    p = resource_path(Path("assets") / "icons" / name)
     return str(p).replace("\\", "/")
 
 

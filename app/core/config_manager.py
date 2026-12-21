@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from app.core.paths import get_user_data_dir, resource_path
 from app.protocol.constants import (
     CMD_HEX_BATTERY_QUERY,
     CMD_HEX_MODE_POLL,
@@ -27,22 +28,18 @@ except ImportError:  # pragma: no cover
 
 
 def _resolve_bundle_dir() -> Path:
-    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
-    return Path(__file__).resolve().parents[2]
+    return resource_path("")
 
 
 def _resolve_data_dir() -> Path:
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parents[2]
+    return get_user_data_dir(ensure=True)
 
 
 BUNDLE_DIR = _resolve_bundle_dir()
 BASE_DIR = _resolve_data_dir()
 CONFIG_PATH = BASE_DIR / "config.json"
 PROTOCOL_CONFIG_PATH = BASE_DIR / "protocol_config.json"
-BUNDLED_PROTOCOL_CONFIG_PATH = BUNDLE_DIR / "protocol_config.json"
+BUNDLED_PROTOCOL_CONFIG_PATH = resource_path("protocol_config.json")
 RUN_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE_NAME = "LucidControlDesktop"
 
@@ -310,12 +307,14 @@ class ConfigManager:
         return _deep_merge(defaults, {})
 
     def save_config(self) -> None:
+        self.config_path.parent.mkdir(parents=True, exist_ok=True)
         self.config_path.write_text(
             json.dumps(self.config, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
 
     def save_protocol(self) -> None:
+        self.protocol_path.parent.mkdir(parents=True, exist_ok=True)
         self.protocol_path.write_text(
             json.dumps(self.protocol, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",

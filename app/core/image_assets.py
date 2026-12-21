@@ -11,17 +11,11 @@ from PIL import Image, ImageDraw, ImageFont
 from PyQt6.QtCore import QRectF, Qt
 from PyQt6.QtGui import QColor, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap
 
+from app.core.paths import resource_path
+
+
 def _resolve_assets_dir() -> Path:
-    candidates: list[Path] = []
-    if getattr(sys, "frozen", False):
-        if hasattr(sys, "_MEIPASS"):
-            candidates.append(Path(sys._MEIPASS) / "assets")  # type: ignore[attr-defined]
-        candidates.append(Path(sys.executable).resolve().parent / "assets")
-    candidates.append(Path(__file__).resolve().parents[2] / "assets")
-    for cand in candidates:
-        if cand.exists():
-            return cand
-    return candidates[-1]
+    return resource_path("assets")
 
 
 ASSETS_DIR = _resolve_assets_dir()
@@ -184,8 +178,37 @@ def load_device_pixmap(
     return pil_to_qpixmap(img)
 
 
+def load_header_logo_pixmap(size: int = 20, dpr: float = 1.0) -> QPixmap:
+    """Return crisp high-DPI earbuds app icon pixmap for the main window titlebar."""
+    px = max(16, int(round(size * max(1.0, dpr))))
+    ico_png = ASSETS_DIR / "app_icon.png"
+    if ico_png.exists():
+        raw = QPixmap(str(ico_png))
+        if not raw.isNull():
+            scaled = raw.scaled(
+                px,
+                px,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            scaled.setDevicePixelRatio(max(1.0, dpr))
+            return scaled
+    return make_app_icon().pixmap(size, size)
+
+
 def make_app_icon(accent_hex: str = "#F4F4F5", is_light: bool = False) -> QIcon:
-    """Create a crisp monochrome Windows 11 app icon adapting to Dark/Light theme."""
+    """Load bundled earbuds app icon (.ico/.png), falling back to vector ring if missing."""
+    ico_path = ASSETS_DIR / "app_icon.ico"
+    if ico_path.exists():
+        loaded = QIcon(str(ico_path))
+        if not loaded.isNull():
+            return loaded
+    png_path = ASSETS_DIR / "app_icon.png"
+    if png_path.exists():
+        loaded = QIcon(str(png_path))
+        if not loaded.isNull():
+            return loaded
+
     icon = QIcon()
     bg = QColor("#FFFFFF" if is_light else "#141417")
     border = QColor("#C4C4CE" if is_light else "#2E2E36")

@@ -68,7 +68,7 @@ from app.core.eq_presets import (
     sanitize_bands,
 )
 from app.core.hotkeys import DEFAULT_HOTKEYS, GlobalHotkeyManager, HotkeyStatus
-from app.core.image_assets import load_device_pixmap, make_app_icon, remove_alpha_artifacts
+from app.core.image_assets import load_device_pixmap, load_header_logo_pixmap, make_app_icon, remove_alpha_artifacts
 from app.core.media_session import MediaSessionController, MediaSessionSnapshot
 from app.protocol.bluetooth_worker import BluetoothWorker
 from app.protocol.constants import (
@@ -635,7 +635,8 @@ class MainWindow(QMainWindow):
         lay.setSpacing(6)
 
         self.title_icon_lbl = QLabel()
-        self.title_icon_lbl.setFixedSize(18, 18)
+        self.title_icon_lbl.setFixedSize(22, 22)
+        self.title_icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(self.title_icon_lbl)
 
         self.title_lbl = QLabel("Nirvana Lucid Control")
@@ -3467,7 +3468,8 @@ class MainWindow(QMainWindow):
 
         app_icon = make_app_icon(eff_accent, is_light=self._pal.is_light)
         self.setWindowIcon(app_icon)
-        self.title_icon_lbl.setPixmap(app_icon.pixmap(18, 18))
+        dpr = max(1.0, float(self.devicePixelRatioF()))
+        self.title_icon_lbl.setPixmap(load_header_logo_pixmap(20, dpr=dpr))
 
         self.accent_hex_lbl.setText(raw_accent.upper())
         for btn in (self.pin_win_btn, self.min_win_btn, self.max_win_btn, self.close_win_btn):

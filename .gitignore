@@ -8,7 +8,12 @@ __pycache__/
 # Packaging / Build artifacts
 build/
 dist/
+release/
+*.exe
+*.zip
 *.spec
+!nirvana_lucid_control.spec
+PACKAGE_SPEC.md
 data/
 TASKS_PHASE*.md
 tests/p*_*.png
