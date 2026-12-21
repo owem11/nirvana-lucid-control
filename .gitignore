@@ -1,0 +1,43 @@
+# Python / Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Packaging / Build artifacts
+build/
+dist/
+*.spec
+data/
+TASKS_PHASE*.md
+tests/p*_*.png
+tests/verify_phase*.py
+p*_*.png
+tests/_screenshots/
+
+# Local runtime config (personal MAC / Fast Pair cache)
+config.json
+
+# Raw Bluetooth captures & logs (personal device dumps)
+boat_ch3.txt
+btsnoop_hci.log
+*.btsnoop
+*.pcap
+*.pcapng
+*.log
+lucid_*.txt
+
+# Local diagnostic / reverse-engineering scripts
+cycle_modes.py
+judge_modes.py
+listen_touch.py
+probe_*.py
+test_*.py
+
+# Local OS / Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

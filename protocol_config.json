@@ -1,0 +1,45 @@
+{
+  "_notes": {
+    "capture_analysis": "Analyzed boat_ch3.txt (AB1562EU, 990 lines, HCI/RFCOMM Ch.3). DISCOVERY: Partner earbud battery IS retrievable via read-only relay 0x0D00 (get partner route, e.g. 05 26) + 0x0D01 (relay 055A0300D60C00). Capture showed Agent=36% (0x24) and Partner=53% (0x35). No Case battery opcode exists in boat_ch3.txt. No Sound Personalisation preset (Softer/Recommended/Richer) or Intensity (0-100%) SET opcodes were present in boat_ch3.txt. Candidate toggle 0x0100 (055A040000010100/01, emitting 0x0024 notif) and 0x0101 property reads (0x02 returned 0x64=100) are documented below as unverified slots and are NOT sent automatically.",
+    "how_to_add_hex": "Fill any empty hex slot (e.g. modes.anc_set, eq.preset_softer) with a raw Airoha RACE hex command (spaces optional). Use '{intensity}' inside eq.intensity_set_template if a 1-byte hex percentage command is discovered later (e.g. '055A0400XXXX{intensity}').",
+    "forbidden": "Do NOT put 0x0900 commands into any automatic slot. 0x0900 is a stub/echo handler that previously left 0x2003 unresponsive until earbuds were power-cycled in the case."
+  },
+  "verified": {
+    "speakthru_on": "055A040020030301",
+    "speakthru_off": "055A040020030300",
+    "battery_query": "055A0300D60C00",
+    "mode_poll_get": "055A0600010905000000",
+    "partner_route_query": "055A0200000D"
+  },
+  "options": {
+    "poll_mode_on_connect": true,
+    "partner_battery_relay_enabled": true,
+    "battery_poll_interval_seconds": 60
+  },
+  "modes": {
+    "normal_set": "",
+    "anc_set": "",
+    "ambient_set": "",
+    "beast_on": "",
+    "beast_off": ""
+  },
+  "eq": {
+    "enabled_on": "",
+    "enabled_off": "",
+    "preset_softer": "",
+    "preset_recommended": "",
+    "preset_richer": "",
+    "intensity_set_template": ""
+  },
+  "unverified_candidates_from_capture": {
+    "toggle_0100_off": "055A040000010100",
+    "toggle_0100_on": "055A040000010101",
+    "prop_0101_read_02_returned_100": "055A0300010102",
+    "feature_0320_sub00_off": "055A040020030000",
+    "feature_0320_sub00_on": "055A040020030001",
+    "feature_0320_sub01_off": "055A040020030100",
+    "feature_0320_sub01_on": "055A040020030101",
+    "feature_0320_sub06_off": "055A040020030600",
+    "feature_0320_sub06_on": "055A040020030601"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "device_name": "",
+  "mac_address": "",
+  "protocol_profile": "auto",
+  "rfcomm_channel": 3,
+  "finish": "black",
+  "theme_mode": "dark",
+  "accent_color": "#F4F4F5",
+  "bud_tint_hue": 0,
+  "bud_tint_strength": 0,
+  "tray_icon_style": "ring",
+  "battery_layout": "three",
+  "primary_ear_mapping": "auto",
+  "active_primary_side": "left",
+  "custom_images": {
+    "hero": "",
+    "bud_left": "",
+    "bud_right": "",
+    "case": ""
+  },
+  "eq": {
+    "enabled": true,
+    "preset": "recommended",
+    "intensity": 60
+  },
+  "graphic_eq": {
+    "enabled": true,
+    "preamp_db": -2.0,
+    "bands_db": [2.0, 1.5, 0.0, 0.5, 2.0, 1.5],
+    "custom_bands_db": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "active_preset": "Recommended",
+    "custom_presets": {},
+    "apo_path": "",
+    "apo_auto_write": false,
+    "apo_live_sync_enabled": true,
+    "apo_config_txt": "C:\\Program Files\\EqualizerAPO\\config\\config.txt"
+  },
+  "auto_eq": {
+    "enabled": false,
+    "preferred_app": "Spotify.exe",
+    "ignore_browsers_when_preferred_running": true,
+    "fallback_mode": "hold",
+    "default_preset": "Recommended",
+    "rules": []
+  },
+  "hotkeys": {
+    "flyout_overlay": {
+      "label": "Pop Flyout Overlay to Front",
+      "combo": "Ctrl+Alt+L",
+      "enabled": true
+    },
+    "toggle_speakthru": {
+      "label": "Toggle SpeakThru",
+      "combo": "Ctrl+Alt+S",
+      "enabled": true
+    },
+    "toggle_main_window": {
+      "label": "Show / Hide Main App",
+      "combo": "Ctrl+Alt+N",
+      "enabled": true
+    },
+    "lock_notch_on_top": {
+      "label": "Lock Notch on Top",
+      "combo": "Ctrl+Alt+K",
+      "enabled": true
+    }
+  },
+  "flyout_stay_on_top_until_dismissed": false,
+  "dynamic_island": {
+    "enabled": true,
+    "auto_hide_idle": true,
+    "notch_style": "glass",
+    "locked_on_top": false
+  },
+  "notch_appearance": {
+    "style_version": 4,
+    "backdrop_style": "glass",
+    "solid_bg": "#18181F",
+    "tint_bg": "#24242E",
+    "translucent_bg": "#24242E",
+    "opacity": 82,
+    "glass_frost": 70,
+    "text_mode": "auto",
+    "subtle_border": true
+  },
+  "fastpair_filter_address": "",
+  "fastpair_case_cache": {
+    "percent": null,
+    "charging": false,
+    "timestamp": 0.0,
+    "source_addr": "",
+    "left": null,
+    "right": null
+  },
+  "bt_devices_connected_only": false,
+  "phone_ble_battery_enabled": false,
+  "phone_adb_battery_enabled": false,
+  "demo_mode": false,
+  "show_developer_tools": false,
+  "launch_on_startup": false,
+  "always_on_top": false,
+  "flyout_pinned": false,
+  "flyout_opacity": 96,
+  "flyout_offset_x": 0,
+  "flyout_offset_y": 8,
+  "minimize_to_tray_on_close": true
+}
